@@ -54,3 +54,4 @@ nb-configuration.xml
 
 # flatten-maven-plugin
 .flattened-pom.xml
+.druid-bench
