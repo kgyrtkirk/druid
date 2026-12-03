@@ -138,7 +138,7 @@
         <httpclient.version>4.5.14</httpclient.version>
         <okhttp.version>5.5.1</okhttp.version>
         <kubernetes.client.version>25.0.0-legacy</kubernetes.client.version>
-        <zookeeper.version>3.8.8</zookeeper.version>
+        <zookeeper.version>3.9.7</zookeeper.version>
         <checkerframework.version>4.4.0</checkerframework.version>
         <com.google.apis.compute.version>v1-rev20230606-2.0.0</com.google.apis.compute.version>
         <com.google.cloud.libraries-bom.version>26.93.0</com.google.cloud.libraries-bom.version>
@@ -583,6 +583,11 @@
                         <groupId>io.netty</groupId>
                         <artifactId>netty-transport-native-epoll</artifactId>
                     </exclusion>
+                    <!-- ZK 3.9 adds this for optional OpenSSL. Druid uses the JDK SSL provider. -->
+                    <exclusion>
+                        <groupId>io.netty</groupId>
+                        <artifactId>netty-tcnative-boringssl-static</artifactId>
+                    </exclusion>
                     <exclusion>
                         <groupId>com.github.spotbugs</groupId>
                         <artifactId>spotbugs-annotations</artifactId>
@@ -894,6 +899,33 @@
                     <exclusion>
                         <groupId>org.eclipse.jetty.toolchain</groupId>
                         <artifactId>jetty-servlet-api</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.compression</groupId>
+                <artifactId>jetty-compression-common</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.compression</groupId>
+                <artifactId>jetty-compression-gzip</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.compression</groupId>
+                <artifactId>jetty-compression-server</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.compression</groupId>
+                <artifactId>jetty-compression-zstandard</artifactId>
+                <version>${jetty.version}</version>
+                <exclusions>
+                    <!-- zstd-jni is already provided by druid-processing; keep a single Druid-managed native library version. -->
+                    <exclusion>
+                        <groupId>com.github.luben</groupId>
+                        <artifactId>zstd-jni</artifactId>
                     </exclusion>
                 </exclusions>
             </dependency>
