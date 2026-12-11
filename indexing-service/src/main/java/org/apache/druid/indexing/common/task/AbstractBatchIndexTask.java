@@ -119,7 +119,7 @@ public abstract class AbstractBatchIndexTask extends AbstractTask
   private static final Logger log = new Logger(AbstractBatchIndexTask.class);
 
   private boolean segmentAvailabilityConfirmationCompleted = false;
-  private long segmentAvailabilityWaitTimeMs = 0L;
+  private volatile long segmentAvailabilityWaitTimeMs = 0L;
 
   @GuardedBy("this")
   private final TaskResourceCleaner resourceCloserOnAbnormalExit = new TaskResourceCleaner();

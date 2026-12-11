@@ -108,7 +108,7 @@ class Batch extends AbstractQueuedLongSynchronizer
   /**
    * The time when the first event was written into this batch, needed for timeout-based batch emitting.
    */
-  private long firstEventTimestamp = -1;
+  private volatile long firstEventTimestamp = -1;
 
   Batch(HttpPostEmitter emitter, byte[] buffer, long batchNumber)
   {
