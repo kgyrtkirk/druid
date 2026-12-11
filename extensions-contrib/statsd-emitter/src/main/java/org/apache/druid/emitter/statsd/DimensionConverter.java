@@ -118,9 +118,11 @@ public class DimensionConverter
         log.info("Using metric dimensions at types at [%s]", dimensionMapPath);
         is = new FileInputStream(new File(dimensionMapPath));
       }
-      return mapper.readerFor(new TypeReference<Map<String, StatsDMetric>>()
-      {
-      }).readValue(is);
+      try (is) {
+        return mapper.readerFor(new TypeReference<Map<String, StatsDMetric>>()
+        {
+        }).readValue(is);
+      }
     }
     catch (IOException e) {
       throw new ISE(e, "Failed to parse metric dimensions and types");

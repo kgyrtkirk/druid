@@ -139,6 +139,15 @@
             </Or>
         </And>
     </Match>
+    <Match>
+        <!-- execute() keeps the ResultSet as the current result of the statement. The caller gets it with
+             getResultSet(), and the statement closes it. -->
+        <And>
+            <Bug pattern="OBL_UNSATISFIED_OBLIGATION" />
+            <Class name="org.apache.druid.jdbc.DruidPreparedStatement" />
+            <Method name="execute" />
+        </And>
+    </Match>
 
     <Bug pattern="AT_NONATOMIC_64BIT_PRIMITIVE"/>
     <Bug pattern="AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE"/>
@@ -180,7 +189,6 @@
     <Bug pattern="NP_NULL_PARAM_DEREF_NONVIRTUAL"/>
     <Bug pattern="NP_PARAMETER_MUST_BE_NONNULL_BUT_MARKED_AS_NULLABLE"/>
     <Bug pattern="NS_DANGEROUS_NON_SHORT_CIRCUIT"/>
-    <Bug pattern="OBL_UNSATISFIED_OBLIGATION"/>
     <Bug pattern="RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE"/>
     <Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/>
     <Bug pattern="REC_CATCH_EXCEPTION"/>

@@ -141,9 +141,11 @@ public class Metrics
         log.info("Using metric configuration at [%s]", path);
         is = new FileInputStream(new File(path));
       }
-      return mapper.readerFor(new TypeReference<Map<String, Metric>>()
-      {
-      }).readValue(is);
+      try (is) {
+        return mapper.readerFor(new TypeReference<Map<String, Metric>>()
+        {
+        }).readValue(is);
+      }
     }
     catch (IOException e) {
       throw new ISE(e, "Failed to parse metric configuration");

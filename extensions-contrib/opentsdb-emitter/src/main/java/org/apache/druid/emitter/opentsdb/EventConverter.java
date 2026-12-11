@@ -115,9 +115,11 @@ public class EventConverter
         log.info("Using default metric map located at [%s]", metricMapPath);
         is = new FileInputStream(new File(metricMapPath));
       }
-      return mapper.readerFor(new TypeReference<Map<String, Set<String>>>()
-      {
-      }).readValue(is);
+      try (is) {
+        return mapper.readerFor(new TypeReference<Map<String, Set<String>>>()
+        {
+        }).readValue(is);
+      }
     }
     catch (IOException e) {
       throw new ISE(e, "Failed to parse metrics and dimensions");

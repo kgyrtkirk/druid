@@ -75,6 +75,7 @@ Then remove the global `<Bug pattern=.../>` line, run SpotBugs and the unit test
 | `IS2_INCONSISTENT_SYNC` | Enabled. `SketchAggregator.get()` had a real check-then-use race with `close()`. |
 | `OS_OPEN_STREAM` | Enabled. The only finding is a false positive on `WriteOutBytes`, with a narrow `<Match>`. |
 | `AT_OPERATION_SEQUENCE_ON_CONCURRENT_ABSTRACTION` | Enabled. The detector ignores locks, and all 3 findings hold a lock that every map writer holds. Each has a narrow `<Match>`. |
+| `OBL_UNSATISFIED_OBLIGATION` | Enabled. Three emitter config readers now close their stream. `DruidPreparedStatement.execute()` is a false positive with a narrow `<Match>`. |
 | All other patterns under test | Excluded |
 
 ## 🧪 Local run
