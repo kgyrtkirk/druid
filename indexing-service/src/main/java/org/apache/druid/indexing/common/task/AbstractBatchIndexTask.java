@@ -118,7 +118,7 @@ public abstract class AbstractBatchIndexTask extends AbstractTask
 {
   private static final Logger log = new Logger(AbstractBatchIndexTask.class);
 
-  private boolean segmentAvailabilityConfirmationCompleted = false;
+  private volatile boolean segmentAvailabilityConfirmationCompleted = false;
   private volatile long segmentAvailabilityWaitTimeMs = 0L;
 
   @GuardedBy("this")

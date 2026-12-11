@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Represents a segment queued for a load or drop operation in a LoadQueuePeon.
@@ -87,7 +88,7 @@ public class SegmentHolder implements Comparable<SegmentHolder>
   // Guaranteed to store only non-null elements
   private final List<LoadPeonCallback> callbacks = new ArrayList<>();
   private final Stopwatch sinceRequestSentToServer = Stopwatch.createUnstarted();
-  private int runsInQueue = 0;
+  private final AtomicInteger runsInQueue = new AtomicInteger(0);
 
   public SegmentHolder(
       DataSegment segment,
@@ -207,7 +208,7 @@ public class SegmentHolder implements Comparable<SegmentHolder>
 
   public int incrementAndGetRunsInQueue()
   {
-    return ++runsInQueue;
+    return runsInQueue.incrementAndGet();
   }
 
   @Override

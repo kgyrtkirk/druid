@@ -226,7 +226,7 @@ public abstract class SeekableStreamSupervisor<PartitionIdType, SequenceOffsetTy
     final String baseSequenceName;
     DateTime completionTimeout; // is set after signalTasksToFinish(); if not done by timeout, take corrective action
 
-    boolean handoffEarly = false; // set by SupervisorManager.stopTaskGroupEarly
+    volatile boolean handoffEarly = false; // set by SupervisorManager.stopTaskGroupEarly
 
     final AtomicBoolean completed = new AtomicBoolean(false);
     final List<Runnable> completionListeners = new ArrayList<>();

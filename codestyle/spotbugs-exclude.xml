@@ -149,11 +149,36 @@
         </And>
     </Match>
     <Match>
-        <!-- Only the thread that calls the appenderator uses this counter. The persist task does not use it. -->
+        <!-- Only the thread that calls the appenderator uses these counters. The persist task does not use them. -->
         <And>
-            <Bug pattern="AT_NONATOMIC_64BIT_PRIMITIVE" />
+            <Or>
+                <Bug pattern="AT_NONATOMIC_64BIT_PRIMITIVE" />
+                <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE" />
+            </Or>
             <Class name="org.apache.druid.segment.realtime.appenderator.BatchAppenderator" />
-            <Field name="bytesCurrentlyInMemory" />
+            <Or>
+                <Field name="bytesCurrentlyInMemory" />
+                <Field name="rowsCurrentlyInMemory" />
+                <Field name="totalRows" />
+            </Or>
+        </And>
+    </Match>
+    <Match>
+        <!-- ParallelCombiner calls init() before it shares the grouper through executor.submit(). -->
+        <And>
+            <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE" />
+            <Class name="org.apache.druid.query.groupby.epinephelinae.StreamingMergeSortedGrouper" />
+            <Or>
+                <Field name="maxNumSlots" />
+                <Field name="initialized" />
+            </Or>
+        </And>
+    </Match>
+    <Match>
+        <!-- The main thread sets these fields in getModules() before Guice reads them. -->
+        <And>
+            <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE" />
+            <Class name="org.apache.druid.cli.CliCoordinator" />
         </And>
     </Match>
     <Match>
@@ -179,7 +204,6 @@
     </Match>
 
     <Bug pattern="AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE"/>
-    <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE"/>
     <Bug pattern="BC_UNCONFIRMED_CAST"/>
     <Bug pattern="BIT_SIGNED_CHECK_HIGH_BIT"/>
     <Bug pattern="BX_UNBOXING_IMMEDIATELY_REBOXED"/>

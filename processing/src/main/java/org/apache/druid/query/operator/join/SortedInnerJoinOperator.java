@@ -33,6 +33,7 @@ import org.apache.druid.query.rowsandcols.semantic.SortedMatrixMaker;
 import org.apache.druid.query.rowsandcols.util.FindResult;
 
 import javax.annotation.Nullable;
+import javax.annotation.concurrent.NotThreadSafe;
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -489,6 +490,7 @@ public class SortedInnerJoinOperator implements Operator
     READY
   }
 
+  @NotThreadSafe
   private static class JoinPart implements Closeable
   {
     private final Operator op;

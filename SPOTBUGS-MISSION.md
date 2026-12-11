@@ -80,6 +80,9 @@ Then remove the global `<Bug pattern=.../>` line, run SpotBugs and the unit test
 | `UL_UNRELEASED_LOCK_EXCEPTION_PATH` | Enabled. Real lock leaks fixed in `FixedBucketsHistogram`, `TaskLockbox`, `TaskQueue` and `RabbitStreamSupervisor`. `PartialSegmentFileMapperV10` now reads each array lock into a local once. |
 | `USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION` | Enabled. `HttpRemoteTaskRunner` locks a private object, `OnHeapAggregateProjection` lost a lock that guarded nothing, and the metadata caches share `markServerViewInitialized()`. `SafeWritableMemory.buffer` and the driver `segments` map are intended locks with narrow `<Match>` entries. |
 | `USO_UNSAFE_EXPOSED_OBJECT_SYNCHRONIZATION` | Enabled. All 13 findings came from the synthetic accessor that `markServerViewInitialized()` removed. |
+| `AT_STALE_THREAD_WRITE_OF_PRIMITIVE` | Enabled. Cross-thread flags are `volatile`, `SegmentHolder.runsInQueue` is an `AtomicInteger`, and single-consumer classes have `@NotThreadSafe`. `ChainedProcessorManager.firstExhausted` was a real lost-wakeup race. `StreamingMergeSortedGrouper`, `CliCoordinator` and the `BatchAppenderator` counters have narrow `<Match>` entries. |
+
+`SharedVariableAtomicityDetector` skips any class with an annotation whose name ends with `NotThreadSafe`. Use `javax.annotation.concurrent.NotThreadSafe` only when the class contract really is single-threaded.
 | All other patterns under test | Excluded |
 
 ## 🧪 Local run

@@ -26,6 +26,7 @@ import org.apache.druid.jdbc.http.EmptyQueryResultsIterator;
 import org.apache.druid.jdbc.http.QueryResultsIterator;
 
 import javax.annotation.Nullable;
+import javax.annotation.concurrent.NotThreadSafe;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -70,6 +71,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * <p><b>Thread safety:</b> {@link #close()} and {@link #isClosed()} are safe to call from any
  * thread. All other methods are not.
  */
+@NotThreadSafe
 public class DruidResultSet implements ResultSet
 {
   private final QueryResultsIterator resultsIterator;

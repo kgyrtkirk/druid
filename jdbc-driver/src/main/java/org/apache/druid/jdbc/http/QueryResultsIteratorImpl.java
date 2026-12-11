@@ -29,6 +29,7 @@ import org.apache.druid.jdbc.DruidTimestampParser;
 import org.apache.druid.jdbc.StringUtils;
 
 import javax.annotation.Nullable;
+import javax.annotation.concurrent.NotThreadSafe;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,6 +43,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+@NotThreadSafe
 public class QueryResultsIteratorImpl implements QueryResultsIterator
 {
   private final JsonParser jsonParser;

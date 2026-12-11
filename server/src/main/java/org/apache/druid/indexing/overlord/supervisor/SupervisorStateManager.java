@@ -97,7 +97,7 @@ public class SupervisorStateManager
   private volatile State supervisorState = BasicState.PENDING;
 
   private boolean atLeastOneSuccessfulRun = false;
-  private boolean currentRunSuccessful = true;
+  private volatile boolean currentRunSuccessful = true;
 
   // Used to determine if a low consecutiveSuccessfulRuns/consecutiveSuccessfulTasks means that the supervisor is
   // recovering from an unhealthy state, or if the supervisor just started and hasn't run many times yet.

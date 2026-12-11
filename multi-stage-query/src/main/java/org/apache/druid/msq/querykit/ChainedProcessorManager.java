@@ -48,7 +48,7 @@ public class ChainedProcessorManager<A, B, R> implements ProcessorManager<Object
   /**
    * Whether {@link #first} has returned all its processors.
    */
-  private boolean firstExhausted;
+  private volatile boolean firstExhausted;
 
   /**
    * Produces {@link #restFuture}.
@@ -63,7 +63,7 @@ public class ChainedProcessorManager<A, B, R> implements ProcessorManager<Object
   /**
    * Whether {@link #close()} has been called.
    */
-  private boolean closed;
+  private volatile boolean closed;
 
   private final List<A> firstProcessorResult = new CopyOnWriteArrayList<>();
 
