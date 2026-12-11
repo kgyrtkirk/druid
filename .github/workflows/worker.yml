@@ -140,5 +140,6 @@ jobs:
             **/TEST-*.xml
             **/target/jacoco*.exec
             **/target/ci-debug/**
+            **/target/spotbugsXml.xml
             embedded-tests/target/failsafe-reports/**
             web-console/test-results/**
