@@ -77,7 +77,6 @@ jobs:
       build_output: download
       jdk: ${{ matrix.jdk }}
       key: "unit-tests-jdk${{ matrix.jdk }}-[${{ matrix.pattern }}]"
-      execute: ${{ matrix.jdk == '25' || github.event_name == 'push' }}
 
   coverage-jacoco:
     needs: [unit-tests, quidem-tests]
@@ -159,9 +158,23 @@ jobs:
       key: "strict-compilation"
 
   docker-tests:
-    needs: changes
+    needs: [changes, compile]
     if: ${{ needs.changes.outputs.java == 'true' }}
-    uses: ./.github/workflows/docker-tests.yml
+    uses: ./.github/workflows/worker.yml
+    with:
+      script: .github/scripts/docker-tests build-image && .github/scripts/docker-tests test
+      key: "docker-tests"
+      artifact_prefix: "docker-test-reports"
+      build_output: download
+
+  codeql:
+    needs: [changes, compile]
+    if: ${{ needs.changes.outputs.java == 'true' }}
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/codeql.yml
 
   packaging-check:
     name: "packaging-check-jdk${{ matrix.jdk }}"
