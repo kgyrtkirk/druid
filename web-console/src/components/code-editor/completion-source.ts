@@ -78,7 +78,7 @@ export function tokenBefore(
   state: EditorState,
   pos: number,
 ): { name: string; from: number; to: number } {
-  const { name, from, to } = completeSyntaxTree(state).resolveInner(pos, -1);
+  const { name, from, to } = syntaxTree(state).resolveInner(pos, -1);
   return { name, from, to };
 }
 
