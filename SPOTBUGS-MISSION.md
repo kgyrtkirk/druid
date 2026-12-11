@@ -47,7 +47,7 @@ The user commits and pushes. Do not commit, push or write to the PR unless the u
 
 | File | Change |
 |---|---|
-| `codestyle/spotbugs-exclude.xml` | Removes the global `<Bug pattern=.../>` lines of the patterns under test. |
+| `codestyle/spotbugs-exclude.xml` | Removes the global `<Bug pattern=.../>` line of each enabled pattern. A pattern stays excluded until its findings are fixed. |
 | `.github/scripts/static-checks-maven.sh` | Runs `spotbugs:spotbugs` with SARIF output, then runs `spotbugs-report.sh`. |
 | `.github/scripts/spotbugs-report.sh` | Reads all `target/spotbugsSarif.json` files, writes `::error` annotations and a job summary, and exits 1 when findings exist. |
 | `.github/workflows/worker.yml` | Adds `**/target/spotbugsXml.xml` to the artifact that the job uploads on failure. |
@@ -61,6 +61,18 @@ Keep these decisions. The user gave them explicitly.
 * Do not gate with `find` and `grep` over XML files. The gate is `spotbugs-report.sh`, which reads SARIF with `jq`.
 * Do not add a third-party action. Apache permits only the actions in its allowlist. `jwgmeligmeyling/spotbugs-github-action` uses the Checks API, which fails on fork PRs. `github/codeql-action/upload-sarif` needs `security-events: write`.
 * Do not add narration comments to scripts or code.
+* Enable one pattern per commit, easiest first. Each commit must have zero SpotBugs findings.
+
+## 🚦 Progress
+
+For each pattern: fix the findings, or add a narrow `<Match>` with a reason for a false positive.
+Then remove the global `<Bug pattern=.../>` line, run SpotBugs and the unit tests of the changed modules, and commit.
+
+| Pattern | Status |
+|---|---|
+| `DC_DOUBLECHECK` | Enabled |
+| `SWL_SLEEP_WITH_LOCK_HELD` | Enabled |
+| All other patterns under test | Excluded |
 
 ## 🧪 Local run
 
@@ -85,4 +97,53 @@ jq -n '[inputs | .runs[].results[].ruleId] | group_by(.) | map({(.[0]): length})
 
 ## 📊 Results
 
-The local full run is in progress.
+Local full run on 2026-12-11, with the filter of commit `6daa64aa2ab`. The run analyzed 76 modules and found 198 findings.
+
+| Pattern | Findings | Verdict |
+|---|---:|---|
+| `DC_DOUBLECHECK` | 0 | Free to enable |
+| `SWL_SLEEP_WITH_LOCK_HELD` | 0 | Free to enable |
+| `OS_OPEN_STREAM` | 1 | Needs fixes |
+| `AT_OPERATION_SEQUENCE_ON_CONCURRENT_ABSTRACTION` | 3 | Needs fixes |
+| `OBL_UNSATISFIED_OBLIGATION` | 4 | Needs fixes |
+| `AT_NONATOMIC_64BIT_PRIMITIVE` | 6 | Needs fixes |
+| `IS2_INCONSISTENT_SYNC` | 7 | Needs fixes |
+| `USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION` | 7 | Needs fixes |
+| `UL_UNRELEASED_LOCK_EXCEPTION_PATH` | 9 | Needs fixes |
+| `USO_UNSAFE_EXPOSED_OBJECT_SYNCHRONIZATION` | 13 | Needs fixes |
+| `AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE` | 17 | Needs fixes |
+| `AT_STALE_THREAD_WRITE_OF_PRIMITIVE` | 17 | Needs fixes |
+| `USO_UNSAFE_METHOD_SYNCHRONIZATION` | 25 | Needs fixes |
+| `USO_UNSAFE_OBJECT_SYNCHRONIZATION` | 25 | Needs fixes |
+| `JLM_JSR166_UTILCONCURRENT_MONITORENTER` | 64 | Needs fixes |
+
+<details><summary>Findings per module</summary>
+
+| Module | Findings |
+|---|---:|
+| `indexing-service` | 53 |
+| `server` | 52 |
+| `processing` | 30 |
+| `sql` | 19 |
+| `multi-stage-query` | 8 |
+| `extensions-core/lookups-cached-single` | 7 |
+| `jdbc-driver` | 5 |
+| `extensions-core/kubernetes-overlord-extensions` | 5 |
+| `extensions-contrib/ambari-metrics-emitter` | 3 |
+| `services` | 2 |
+| `extensions-core/kafka-extraction-namespace` | 2 |
+| `extensions-core/histogram` | 2 |
+| `extensions-contrib/opentsdb-emitter` | 2 |
+| `extensions-core/druid-catalog` | 1 |
+| `extensions-core/datasketches` | 1 |
+| `extensions-contrib/statsd-emitter` | 1 |
+| `extensions-contrib/rabbit-stream-indexing-service` | 1 |
+| `extensions-contrib/prometheus-emitter` | 1 |
+| `extensions-contrib/influxdb-emitter` | 1 |
+| `extensions-contrib/graphite-emitter` | 1 |
+| `extensions-contrib/dropwizard-emitter` | 1 |
+
+</details>
+
+All 13 `USO_UNSAFE_EXPOSED_OBJECT_SYNCHRONIZATION` findings come from `sql`, on the `lock` field that `BrokerSegmentMetadataCache` gets from `server/src/main/java/org/apache/druid/segment/metadata/AbstractSegmentMetadataCache.java`.
+SpotBugs cannot find this source file in `sql`, so the SARIF path is `org/apache/druid/segment/metadata/AbstractSegmentMetadataCache.java` with no module prefix, and the `::error` annotation does not attach to a file.
