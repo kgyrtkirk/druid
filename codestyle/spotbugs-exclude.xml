@@ -156,6 +156,27 @@
             <Field name="bytesCurrentlyInMemory" />
         </And>
     </Match>
+    <Match>
+        <!-- The atomic operations lock the ByteBuffer itself, so that all instances that wrap one buffer exclude each
+             other. -->
+        <And>
+            <Bug pattern="USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION" />
+            <Class name="org.apache.druid.segment.data.SafeWritableMemory" />
+            <Field name="buffer" />
+        </And>
+    </Match>
+    <Match>
+        <!-- The segments map is the documented lock of the driver hierarchy. getSegments() exposes it for tests only. -->
+        <And>
+            <Bug pattern="USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION" />
+            <Field name="segments" />
+            <Or>
+                <Class name="org.apache.druid.segment.realtime.appenderator.BaseAppenderatorDriver" />
+                <Class name="org.apache.druid.segment.realtime.appenderator.BatchAppenderatorDriver" />
+                <Class name="org.apache.druid.segment.realtime.appenderator.StreamAppenderatorDriver" />
+            </Or>
+        </And>
+    </Match>
 
     <Bug pattern="AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE"/>
     <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE"/>
@@ -208,7 +229,6 @@
     <Bug pattern="SF_SWITCH_NO_DEFAULT"/>
     <Bug pattern="SR_NOT_CHECKED"/>
     <Bug pattern="URF_UNREAD_FIELD"/>
-    <Bug pattern="USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION"/>
     <Bug pattern="USO_UNSAFE_EXPOSED_OBJECT_SYNCHRONIZATION"/>
     <Bug pattern="USO_UNSAFE_METHOD_SYNCHRONIZATION"/>
     <Bug pattern="USO_UNSAFE_OBJECT_SYNCHRONIZATION"/>

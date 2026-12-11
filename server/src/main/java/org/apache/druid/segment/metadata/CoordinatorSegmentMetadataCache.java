@@ -168,10 +168,7 @@ public class CoordinatorSegmentMetadataCache extends AbstractSegmentMetadataCach
           @Override
           public ServerView.CallbackAction timelineInitialized()
           {
-            synchronized (lock) {
-              isServerViewInitialized = true;
-              lock.notifyAll();
-            }
+            markServerViewInitialized();
 
             return ServerView.CallbackAction.CONTINUE;
           }

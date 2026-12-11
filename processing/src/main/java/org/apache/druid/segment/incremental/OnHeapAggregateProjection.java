@@ -326,25 +326,23 @@ public class OnHeapAggregateProjection implements IncrementalIndexRowSelector
   @Override
   public List<String> getDimensionNames(boolean includeTime)
   {
-    synchronized (dimensionsMap) {
-      if (includeTime && projectionSchema.getTimeColumnName() != null) {
-        final ImmutableList.Builder<String> listBuilder =
-            ImmutableList.builderWithExpectedSize(dimensionsMap.size() + 1);
-        int i = 0;
+    if (includeTime && projectionSchema.getTimeColumnName() != null) {
+      final ImmutableList.Builder<String> listBuilder =
+          ImmutableList.builderWithExpectedSize(dimensionsMap.size() + 1);
+      int i = 0;
+      if (i == projectionSchema.getTimeColumnPosition()) {
+        listBuilder.add(projectionSchema.getTimeColumnName());
+      }
+      for (String dimName : dimensionsMap.keySet()) {
+        listBuilder.add(dimName);
+        i++;
         if (i == projectionSchema.getTimeColumnPosition()) {
           listBuilder.add(projectionSchema.getTimeColumnName());
         }
-        for (String dimName : dimensionsMap.keySet()) {
-          listBuilder.add(dimName);
-          i++;
-          if (i == projectionSchema.getTimeColumnPosition()) {
-            listBuilder.add(projectionSchema.getTimeColumnName());
-          }
-        }
-        return listBuilder.build();
-      } else {
-        return ImmutableList.copyOf(dimensionsMap.keySet());
       }
+      return listBuilder.build();
+    } else {
+      return ImmutableList.copyOf(dimensionsMap.keySet());
     }
   }
 

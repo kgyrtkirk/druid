@@ -147,6 +147,7 @@ public class HttpRemoteTaskRunner implements WorkerTaskRunner, TaskLogStreamer, 
 
   // All discovered workers, "host:port" -> WorkerHolder
   private final ConcurrentMap<String, WorkerHolder> workers = new ConcurrentHashMap<>();
+  private final Object workersLock = new Object();
 
   // Executor for syncing state of each worker.
   private final ScheduledExecutorService workersSyncExec;
@@ -533,7 +534,7 @@ public class HttpRemoteTaskRunner implements WorkerTaskRunner, TaskLogStreamer, 
   @VisibleForTesting
   void addWorker(final Worker worker)
   {
-    synchronized (workers) {
+    synchronized (workersLock) {
       log.info("Worker[%s] reportin' for duty!", worker.getHost());
       cancelWorkerCleanup(worker.getHost());
 
@@ -598,7 +599,7 @@ public class HttpRemoteTaskRunner implements WorkerTaskRunner, TaskLogStreamer, 
 
   private void removeWorker(final Worker worker)
   {
-    synchronized (workers) {
+    synchronized (workersLock) {
       log.info("Kaboom! Worker[%s] removed!", worker.getHost());
 
       WorkerHolder workerHolder = workers.remove(worker.getHost());
@@ -737,7 +738,7 @@ public class HttpRemoteTaskRunner implements WorkerTaskRunner, TaskLogStreamer, 
     for (Map.Entry<String, WorkerHolder> e : workerEntrySet) {
       WorkerHolder workerHolder = e.getValue();
       if (workerHolder.getUnderlyingSyncer().needsReset()) {
-        synchronized (workers) {
+        synchronized (workersLock) {
           // check again that server is still there and only then reset.
           if (workers.containsKey(e.getKey())) {
             log.makeAlert(
@@ -1352,7 +1353,7 @@ public class HttpRemoteTaskRunner implements WorkerTaskRunner, TaskLogStreamer, 
       druidNodeDiscovery.removeListener(nodeDiscoveryListener);
 
       log.info("Stopping worker holders");
-      synchronized (workers) {
+      synchronized (workersLock) {
         workers.values().forEach(w -> {
           try {
             w.stop();

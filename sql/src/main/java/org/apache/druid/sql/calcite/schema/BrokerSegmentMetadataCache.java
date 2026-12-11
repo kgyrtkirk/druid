@@ -114,10 +114,7 @@ public class BrokerSegmentMetadataCache extends AbstractSegmentMetadataCache<Phy
           @Override
           public ServerView.CallbackAction timelineInitialized()
           {
-            synchronized (lock) {
-              isServerViewInitialized = true;
-              lock.notifyAll();
-            }
+            markServerViewInitialized();
 
             return ServerView.CallbackAction.CONTINUE;
           }

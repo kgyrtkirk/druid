@@ -252,6 +252,14 @@ public abstract class AbstractSegmentMetadataCache<T extends DataSourceInformati
     this.emitter = emitter;
   }
 
+  protected void markServerViewInitialized()
+  {
+    synchronized (lock) {
+      isServerViewInitialized = true;
+      lock.notifyAll();
+    }
+  }
+
   protected void cacheExecLoop()
   {
     final Stopwatch stopwatch = Stopwatch.createStarted();
