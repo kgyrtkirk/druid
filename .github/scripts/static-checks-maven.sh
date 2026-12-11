@@ -36,6 +36,11 @@ echo 'Running Maven install...'
 # TODO: consider adding pmd:cpd-check
 ./mvnw -B pmd:check --fail-at-end
 
-./mvnw -B spotbugs:check --fail-at-end -pl '!benchmarks'
+# failOnError=false: with --fail-at-end a failed module would skip all its dependent modules
+./mvnw -B spotbugs:check --fail-at-end -pl '!benchmarks' -Dspotbugs.failOnError=false
+if find . -path '*/target/spotbugsXml.xml' -exec grep -lE '<(BugInstance|Error)[ >/]' {} + | grep .; then
+  echo 'Spotbugs found bugs in the reports listed above'
+  exit 1
+fi
 
 MAVEN_OPTS=-Xmx8g ./mvnw -B rewrite:dryRun -Dweb.console.skip=true
