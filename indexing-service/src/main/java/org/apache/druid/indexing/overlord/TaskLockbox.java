@@ -1249,13 +1249,15 @@ public class TaskLockbox
         return;
       }
       log.info("Removing task[%s] from activeTasks", task.getId());
-      cleanupUpgradeAndPendingSegments(task);
-      unlockAll(task);
-    }
-    finally {
-      if (task != null) {
+      try {
+        cleanupUpgradeAndPendingSegments(task);
+        unlockAll(task);
+      }
+      finally {
         activeTasks.remove(task.getId());
       }
+    }
+    finally {
       giant.unlock();
     }
   }

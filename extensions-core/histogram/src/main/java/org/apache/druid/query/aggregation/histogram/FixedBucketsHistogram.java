@@ -438,14 +438,18 @@ public class FixedBucketsHistogram
   public void reset()
   {
     readWriteLock.writeLock().lock();
-    this.upperOutlierCount = 0;
-    this.lowerOutlierCount = 0;
-    this.missingValueCount = 0;
-    this.count = 0;
-    this.max = Double.NEGATIVE_INFINITY;
-    this.min = Double.POSITIVE_INFINITY;
-    Arrays.fill(histogram, 0);
-    readWriteLock.writeLock().unlock();
+    try {
+      this.upperOutlierCount = 0;
+      this.lowerOutlierCount = 0;
+      this.missingValueCount = 0;
+      this.count = 0;
+      this.max = Double.NEGATIVE_INFINITY;
+      this.min = Double.POSITIVE_INFINITY;
+      Arrays.fill(histogram, 0);
+    }
+    finally {
+      readWriteLock.writeLock().unlock();
+    }
   }
 
   /**
@@ -486,22 +490,25 @@ public class FixedBucketsHistogram
     }
 
     readWriteLock.writeLock().lock();
-    otherHistogram.getReadWriteLock().readLock().lock();
-
     try {
-      missingValueCount += otherHistogram.getMissingValueCount();
+      otherHistogram.getReadWriteLock().readLock().lock();
+      try {
+        missingValueCount += otherHistogram.getMissingValueCount();
 
-      if (bucketSize == otherHistogram.getBucketSize() &&
-          lowerLimit == otherHistogram.getLowerLimit() &&
-          upperLimit == otherHistogram.getUpperLimit()) {
-        combineHistogramSameBuckets(otherHistogram);
-      } else {
-        combineHistogramDifferentBuckets(otherHistogram);
+        if (bucketSize == otherHistogram.getBucketSize() &&
+            lowerLimit == otherHistogram.getLowerLimit() &&
+            upperLimit == otherHistogram.getUpperLimit()) {
+          combineHistogramSameBuckets(otherHistogram);
+        } else {
+          combineHistogramDifferentBuckets(otherHistogram);
+        }
+      }
+      finally {
+        otherHistogram.getReadWriteLock().readLock().unlock();
       }
     }
     finally {
       readWriteLock.writeLock().unlock();
-      otherHistogram.getReadWriteLock().readLock().unlock();
     }
   }
 

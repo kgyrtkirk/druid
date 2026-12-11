@@ -77,6 +77,7 @@ Then remove the global `<Bug pattern=.../>` line, run SpotBugs and the unit test
 | `AT_OPERATION_SEQUENCE_ON_CONCURRENT_ABSTRACTION` | Enabled. The detector ignores locks, and all 3 findings hold a lock that every map writer holds. Each has a narrow `<Match>`. |
 | `OBL_UNSATISFIED_OBLIGATION` | Enabled. Three emitter config readers now close their stream. `DruidPreparedStatement.execute()` is a false positive with a narrow `<Match>`. |
 | `AT_NONATOMIC_64BIT_PRIMITIVE` | Enabled. Two cross-thread `long` fields are now `volatile`. `BatchAppenderator.bytesCurrentlyInMemory` is used by one thread only and has a narrow `<Match>`. |
+| `UL_UNRELEASED_LOCK_EXCEPTION_PATH` | Enabled. Real lock leaks fixed in `FixedBucketsHistogram`, `TaskLockbox`, `TaskQueue` and `RabbitStreamSupervisor`. `PartialSegmentFileMapperV10` now reads each array lock into a local once. |
 | All other patterns under test | Excluded |
 
 ## 🧪 Local run

@@ -411,27 +411,27 @@ public class RabbitStreamSupervisor extends SeekableStreamSupervisor<String, Lon
   public void updatePartitionLagFromStream()
   {
     getRecordSupplierLock().lock();
-
-    Set<String> partitionIds;
     try {
-      partitionIds = recordSupplier.getPartitionIds(getIoConfig().getStream());
+      Set<String> partitionIds;
+      try {
+        partitionIds = recordSupplier.getPartitionIds(getIoConfig().getStream());
+      }
+      catch (Exception e) {
+        log.warn("Could not fetch partitions for topic/stream [%s]", getIoConfig().getStream());
+        throw new StreamException(e);
+      }
+
+      Set<StreamPartition<String>> partitions = partitionIds
+          .stream()
+          .map(e -> new StreamPartition<>(getIoConfig().getStream(), e))
+          .collect(Collectors.toSet());
+
+      latestSequenceFromStream = partitions.stream()
+          .collect(Collectors.toMap(StreamPartition::getPartitionId, recordSupplier::getLatestSequenceNumber));
     }
-    catch (Exception e) {
-      log.warn("Could not fetch partitions for topic/stream [%s]", getIoConfig().getStream());
+    finally {
       getRecordSupplierLock().unlock();
-      throw new StreamException(e);
     }
-
-    Set<StreamPartition<String>> partitions = partitionIds
-        .stream()
-        .map(e -> new StreamPartition<>(getIoConfig().getStream(), e))
-        .collect(Collectors.toSet());
-
-    latestSequenceFromStream = partitions.stream()
-        .collect(Collectors.toMap(StreamPartition::getPartitionId, recordSupplier::getLatestSequenceNumber));
-
-    getRecordSupplierLock().unlock();
-
   }
 
   @Override

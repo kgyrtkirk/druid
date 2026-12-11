@@ -875,9 +875,8 @@ public class TaskQueue
   void syncFromStorage()
   {
     startStopLock.readLock().lock();
-    final DateTime syncStartTime = DateTimes.nowUtc();
-
     try {
+      final DateTime syncStartTime = DateTimes.nowUtc();
       if (active) {
         final Map<String, TaskInfo> newTasks =
             CollectionUtils.toMap(taskStorage.getActiveTaskInfos(), TaskInfo::getId, Function.identity());

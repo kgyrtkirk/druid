@@ -1029,12 +1029,13 @@ public class PartialSegmentFileMapperV10 implements SegmentFileMapper
    */
   private void beginContainerFetch(int containerIndex)
   {
-    containerLocks[containerIndex].lock();
+    final ReentrantLock containerLock = containerLocks[containerIndex];
+    containerLock.lock();
     try {
       containerFetchesInFlight[containerIndex]++;
     }
     finally {
-      containerLocks[containerIndex].unlock();
+      containerLock.unlock();
     }
   }
 
@@ -1045,7 +1046,8 @@ public class PartialSegmentFileMapperV10 implements SegmentFileMapper
   private void endContainerFetch(int containerIndex)
   {
     boolean evictNow = false;
-    containerLocks[containerIndex].lock();
+    final ReentrantLock containerLock = containerLocks[containerIndex];
+    containerLock.lock();
     try {
       containerFetchesInFlight[containerIndex]--;
       if (containerFetchesInFlight[containerIndex] == 0 && containerEvictionPending[containerIndex]) {
@@ -1054,7 +1056,7 @@ public class PartialSegmentFileMapperV10 implements SegmentFileMapper
       }
     }
     finally {
-      containerLocks[containerIndex].unlock();
+      containerLock.unlock();
     }
     if (evictNow) {
       // Runs from fetchRun's finally, so it must not throw over whatever brought us here.
@@ -1086,7 +1088,8 @@ public class PartialSegmentFileMapperV10 implements SegmentFileMapper
   public void evictContainer(int containerIndex)
   {
     checkClosed();
-    containerLocks[containerIndex].lock();
+    final ReentrantLock containerLock = containerLocks[containerIndex];
+    containerLock.lock();
     try {
       if (containerFetchesInFlight[containerIndex] > 0) {
         // A fetch is writing into this container. Deleting the file now would leave it writing to a null File, so
@@ -1135,7 +1138,7 @@ public class PartialSegmentFileMapperV10 implements SegmentFileMapper
       containerGenerations.incrementAndGet(containerIndex);
     }
     finally {
-      containerLocks[containerIndex].unlock();
+      containerLock.unlock();
     }
   }
 
@@ -1202,7 +1205,8 @@ public class PartialSegmentFileMapperV10 implements SegmentFileMapper
     // initializing writes (broken double-checked locking) — concurrent fetches of the same container holding only
     // disjoint per-file locks could then see a non-null container but a stale null/partial containerFiles entry.
     // The lock is uncontended after initialization, so the fast path this replaces saved nothing measurable.
-    containerLocks[containerIndex].lock();
+    final ReentrantLock containerLock = containerLocks[containerIndex];
+    containerLock.lock();
     try {
       if (containers[containerIndex] != null) {
         return;
@@ -1225,7 +1229,7 @@ public class PartialSegmentFileMapperV10 implements SegmentFileMapper
       containers[containerIndex] = container;
     }
     finally {
-      containerLocks[containerIndex].unlock();
+      containerLock.unlock();
     }
   }
 
