@@ -46,8 +46,6 @@ case "$1" in
   test)
     shift
     OPTS+=" -nsu"
-    # The build output is already compiled, the incremental check would recompile it anyway.
-    OPTS+=" -Dmaven.compiler.useIncrementalCompilation=false"
     if ! ./mvnw -B -pl embedded-tests $OPTS verify -Pdocker-tests,skip-static-checks -DskipUTs -D$DRUID_IMAGE_SYS_PROPERTY=$DRUID_IMAGE_NAME "-DjfrProfilerArgLine=$JFR_PROFILER_ARG_LINE" "$@"; then
       mv embedded-tests/druid-container-logs target/ci-debug/
       mkdir target/ci-debug/docker-logs
