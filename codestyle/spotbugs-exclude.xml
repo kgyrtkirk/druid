@@ -117,10 +117,31 @@
             <Method name="fromIterableVersionOne" />
         </And>
     </Match>
+    <Match>
+        <!-- The check and the put hold a lock that every writer of the map also holds: the servers monitor in
+             HttpServerInventoryView, toAnnounce in NodeAnnouncer, and the per-parent subPaths map in
+             PathChildrenAnnouncer. The detector does not see locks. -->
+        <And>
+            <Bug pattern="AT_OPERATION_SEQUENCE_ON_CONCURRENT_ABSTRACTION" />
+            <Or>
+                <And>
+                    <Class name="org.apache.druid.client.HttpServerInventoryView" />
+                    <Method name="serverAdded" />
+                </And>
+                <And>
+                    <Class name="org.apache.druid.curator.announcement.NodeAnnouncer" />
+                    <Method name="announce" />
+                </And>
+                <And>
+                    <Class name="org.apache.druid.curator.announcement.PathChildrenAnnouncer" />
+                    <Method name="announce" />
+                </And>
+            </Or>
+        </And>
+    </Match>
 
     <Bug pattern="AT_NONATOMIC_64BIT_PRIMITIVE"/>
     <Bug pattern="AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE"/>
-    <Bug pattern="AT_OPERATION_SEQUENCE_ON_CONCURRENT_ABSTRACTION"/>
     <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE"/>
     <Bug pattern="BC_UNCONFIRMED_CAST"/>
     <Bug pattern="BIT_SIGNED_CHECK_HIGH_BIT"/>
