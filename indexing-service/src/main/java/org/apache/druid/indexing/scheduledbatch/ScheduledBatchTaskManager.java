@@ -238,7 +238,7 @@ public class ScheduledBatchTaskManager implements LeaderOverlordService
     private final ClientSqlQuery spec;
     private final CronSchedulerConfig cronSchedulerConfig;
 
-    private ScheduledBatchSupervisor.State state;
+    private volatile ScheduledBatchSupervisor.State state;
 
     /**
      * TODO: Note that the last task submitted per supervisor should eventually be persisted in the metadata store,

@@ -96,7 +96,7 @@ public class CachedMetadataCatalog implements MetadataCatalog, CatalogUpdateList
   private class SchemaEntry
   {
     private final SchemaSpec schema;
-    private long version = NOT_FETCHED;
+    private volatile long version = NOT_FETCHED;
     private final ConcurrentHashMap<String, TableEntry> cache = new ConcurrentHashMap<>();
 
     protected SchemaEntry(SchemaSpec schema)

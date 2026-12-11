@@ -94,15 +94,15 @@ public class SketchAggregator implements Aggregator
   @Override
   public Object get()
   {
-    if (union == null) {
-      return SketchHolder.EMPTY;
-    }
     //in the code below, I am returning SetOp.getResult(true, null)
     //"true" returns an ordered sketch but slower to compute than unordered sketch.
     //however, advantage of ordered sketch is that they are faster to "union" later
     //given that results from the aggregator will be combined further, it is better
     //to return the ordered sketch here
     synchronized (this) {
+      if (union == null) {
+        return SketchHolder.EMPTY;
+      }
       return SketchHolder.of(union.getResult(true, null));
     }
   }
@@ -128,7 +128,9 @@ public class SketchAggregator implements Aggregator
   @Override
   public void close()
   {
-    union = null;
+    synchronized (this) {
+      union = null;
+    }
   }
 
   static void updateUnion(Union union, Object update)

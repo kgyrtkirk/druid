@@ -66,6 +66,18 @@ public class SegmentGenerationMetrics
     private long count = 0;
     private double total = 0;
 
+    public MessageGapStats()
+    {
+    }
+
+    private MessageGapStats(final long min, final long max, final long count, final double total)
+    {
+      this.min = min;
+      this.max = max;
+      this.count = count;
+      this.total = total;
+    }
+
     public synchronized double avg()
     {
       return total / count;
@@ -100,23 +112,29 @@ public class SegmentGenerationMetrics
 
     public MessageGapStats copyAndReset()
     {
-      final MessageGapStats copy = new MessageGapStats();
       synchronized (this) {
-        copy.total = total;
-        copy.count = count;
-        copy.min = min;
-        copy.max = max;
+        final MessageGapStats copy = new MessageGapStats(min, max, count, total);
 
         total = 0;
         count = 0;
         min = Long.MAX_VALUE;
         max = Long.MIN_VALUE;
+        return copy;
       }
-      return copy;
     }
   }
 
-  private final MessageGapStats messageGapStats = new MessageGapStats();
+  private final MessageGapStats messageGapStats;
+
+  public SegmentGenerationMetrics()
+  {
+    this(new MessageGapStats());
+  }
+
+  private SegmentGenerationMetrics(final MessageGapStats messageGapStats)
+  {
+    this.messageGapStats = messageGapStats;
+  }
 
   public void incrementRowOutputCount(long numRows)
   {
@@ -313,7 +331,7 @@ public class SegmentGenerationMetrics
 
   public SegmentGenerationMetrics snapshot()
   {
-    final SegmentGenerationMetrics retVal = new SegmentGenerationMetrics();
+    final SegmentGenerationMetrics retVal = new SegmentGenerationMetrics(messageGapStats.copyAndReset());
     retVal.dedupCount.set(dedupCount.get());
     retVal.rowOutputCount.set(rowOutputCount.get());
     retVal.numPersists.set(numPersists.get());
@@ -339,12 +357,6 @@ public class SegmentGenerationMetrics
       messageGapSnapshot = System.currentTimeMillis() - maxTimestamp;
     }
     retVal.messageGap.set(messageGapSnapshot);
-
-    final MessageGapStats messageGapStatsSnapshot = messageGapStats.copyAndReset();
-    retVal.messageGapStats.total = messageGapStatsSnapshot.total;
-    retVal.messageGapStats.count = messageGapStatsSnapshot.count;
-    retVal.messageGapStats.max = messageGapStatsSnapshot.max;
-    retVal.messageGapStats.min = messageGapStatsSnapshot.min;
 
     reset();
 
