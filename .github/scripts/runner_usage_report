@@ -27,7 +27,8 @@
 #   wall          = last completed_at - first created_at
 #   critical path = the chain of `needs` that ends with the last finished job
 #
-# Skipped jobs and jobs that still run, such as the job that runs this script, are left out.
+# Jobs that got no runner, as they were skipped or cancelled in the queue, and jobs that still run,
+# such as the job that runs this script, are left out.
 
 set -euo pipefail
 
@@ -40,13 +41,15 @@ jq -r '
   def ts: fromdateiso8601;
   def minutes: . / 60 * 10 | round / 10;
   def sum(f): map(f) | add;
-  def finished: .started_at != null and .completed_at != null and .conclusion != "skipped";
+  # A job cancelled in the queue has a started_at, but no runner.
+  def held_runner: (.runner_name // "") != "" and .completed_at != null;
+  def ran: .started_at != null and .completed_at != null and .conclusion != "skipped";
 
   def job:
     {name: (.name | split(" / ") | last), url: .html_url, result: .conclusion,
      created: (.created_at | ts), started: (.started_at | ts), completed: (.completed_at | ts),
      # step arguments are dropped, so that the shards of one script share a row
-     steps: [.steps[] | select(finished) | {name: (.name | sub(" -.*"; "")), took: ((.completed_at | ts) - (.started_at | ts))}]}
+     steps: [.steps[] | select(ran) | {name: (.name | sub(" -.*"; "")), took: ((.completed_at | ts) - (.started_at | ts))}]}
     | .wait = .started - .created
     | .executor = .completed - .started;
 
@@ -79,7 +82,7 @@ jq -r '
     "|---|---|--:|--:|",
     (.[] | "| \(link) | \(.result | result) | \(.wait | minutes) | \(.executor | minutes) |");
 
-  [.[] | select(finished) | job]
+  [.[] | select(held_runner) | job]
   | if length == 0 then error("no finished jobs in run") else sort_by(.started) end
   | critical_path as $path
   | "### ⏱️ Runner usage",
@@ -105,11 +108,12 @@ jq -r '
     "",
     "</details>",
     "",
-    "<details><summary>🪜 Steps, summed over all jobs</summary>",
-    "",
-    "| Step | Jobs | Total (min) | Longest (min) |",
-    "|---|--:|--:|--:|",
-    (steps[] | "| \(.name) | \(.jobs) | \(.total | minutes) | \(.longest | minutes) |"),
-    "",
-    "</details>"
+    (steps | select(length > 0)
+     | "<details><summary>🪜 Steps, summed over all jobs</summary>",
+       "",
+       "| Step | Jobs | Total (min) | Longest (min) |",
+       "|---|--:|--:|--:|",
+       (.[] | "| \(.name) | \(.jobs) | \(.total | minutes) | \(.longest | minutes) |"),
+       "",
+       "</details>")
 ' <<< "$JOBS" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
