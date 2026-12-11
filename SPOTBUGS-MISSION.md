@@ -73,6 +73,7 @@ Then remove the global `<Bug pattern=.../>` line, run SpotBugs and the unit test
 | `DC_DOUBLECHECK` | Enabled |
 | `SWL_SLEEP_WITH_LOCK_HELD` | Enabled |
 | `IS2_INCONSISTENT_SYNC` | Enabled. `SketchAggregator.get()` had a real check-then-use race with `close()`. |
+| `OS_OPEN_STREAM` | Enabled. The only finding is a false positive on `WriteOutBytes`, with a narrow `<Match>`. |
 | All other patterns under test | Excluded |
 
 ## 🧪 Local run

@@ -109,6 +109,14 @@
             <Class name="org.apache.druid.jdbc.DruidDatabaseMetaData" />
         </And>
     </Match>
+    <Match>
+        <!-- HeapByteBufferWriteOutBytes holds only heap memory, and WriteOutBytes.close() does nothing. -->
+        <And>
+            <Bug pattern="OS_OPEN_STREAM" />
+            <Class name="org.apache.druid.segment.data.GenericIndexed" />
+            <Method name="fromIterableVersionOne" />
+        </And>
+    </Match>
 
     <Bug pattern="AT_NONATOMIC_64BIT_PRIMITIVE"/>
     <Bug pattern="AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE"/>
@@ -152,7 +160,6 @@
     <Bug pattern="NP_PARAMETER_MUST_BE_NONNULL_BUT_MARKED_AS_NULLABLE"/>
     <Bug pattern="NS_DANGEROUS_NON_SHORT_CIRCUIT"/>
     <Bug pattern="OBL_UNSATISFIED_OBLIGATION"/>
-    <Bug pattern="OS_OPEN_STREAM"/>
     <Bug pattern="RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE"/>
     <Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/>
     <Bug pattern="REC_CATCH_EXCEPTION"/>
