@@ -153,6 +153,7 @@
         <And>
             <Or>
                 <Bug pattern="AT_NONATOMIC_64BIT_PRIMITIVE" />
+                <Bug pattern="AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE" />
                 <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE" />
             </Or>
             <Class name="org.apache.druid.segment.realtime.appenderator.BatchAppenderator" />
@@ -182,6 +183,22 @@
         </And>
     </Match>
     <Match>
+        <!-- Only the ingestion thread that writes rows uses this size estimate. Query threads do not read it. -->
+        <And>
+            <Bug pattern="AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE" />
+            <Class name="org.apache.druid.segment.AutoTypeColumnIndexer" />
+            <Field name="estimatedFieldKeySize" />
+        </And>
+    </Match>
+    <Match>
+        <!-- totalSegments is a size hint and needs no concurrency control, as its field doc states. -->
+        <And>
+            <Bug pattern="AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE" />
+            <Class name="org.apache.druid.segment.metadata.AbstractSegmentMetadataCache" />
+            <Field name="totalSegments" />
+        </And>
+    </Match>
+    <Match>
         <!-- The atomic operations lock the ByteBuffer itself, so that all instances that wrap one buffer exclude each
              other. -->
         <And>
@@ -203,7 +220,6 @@
         </And>
     </Match>
 
-    <Bug pattern="AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE"/>
     <Bug pattern="BC_UNCONFIRMED_CAST"/>
     <Bug pattern="BIT_SIGNED_CHECK_HIGH_BIT"/>
     <Bug pattern="BX_UNBOXING_IMMEDIATELY_REBOXED"/>

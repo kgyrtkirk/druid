@@ -30,6 +30,7 @@ import org.apache.druid.query.rowsandcols.column.Column;
 import org.apache.druid.query.rowsandcols.column.ColumnAccessor;
 import org.apache.druid.query.rowsandcols.semantic.ClusteredGroupPartitioner;
 
+import javax.annotation.concurrent.NotThreadSafe;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -159,6 +160,7 @@ public class GlueingPartitioningOperator extends AbstractPartitioningOperator
    * It handles the boundaries of partitions within a single RAC and potentially glues
    * the first partition of the current RAC with the previous RAC if needed.
    */
+  @NotThreadSafe
   private static class GluedRACsIterator implements Iterator<RowsAndColumns>
   {
     private final RowsAndColumns rac;

@@ -48,7 +48,7 @@ public final class TmpFileSegmentWriteOutMedium implements SegmentWriteOutMedium
 
   private final AtomicInteger filesCreated;
   private final SortedMap<Long, Integer> sizeDistribution;
-  private int numLocallyCreated = 0;
+  private final AtomicInteger numLocallyCreated = new AtomicInteger(0);
   private boolean root = false;
 
   private final File dir;
@@ -76,7 +76,7 @@ public final class TmpFileSegmentWriteOutMedium implements SegmentWriteOutMedium
     return new LazilyAllocatingHeapWriteOutBytes(
         () -> {
           final int i = filesCreated.incrementAndGet();
-          ++numLocallyCreated;
+          numLocallyCreated.incrementAndGet();
           File file;
           FileChannel ch;
           try {
@@ -122,9 +122,8 @@ public final class TmpFileSegmentWriteOutMedium implements SegmentWriteOutMedium
   @Override
   public void close() throws IOException
   {
-    log.debug("Closing, files still open[%,d], filesBeingClosed[%,d], dir[%s]", filesCreated.get(), numLocallyCreated, dir);
-    filesCreated.set(filesCreated.get() - numLocallyCreated);
-    numLocallyCreated = 0;
+    log.debug("Closing, files still open[%,d], filesBeingClosed[%,d], dir[%s]", filesCreated.get(), numLocallyCreated.get(), dir);
+    filesCreated.addAndGet(-numLocallyCreated.getAndSet(0));
     closer.close();
 
     if (root && log.isDebugEnabled()) {
@@ -144,6 +143,6 @@ public final class TmpFileSegmentWriteOutMedium implements SegmentWriteOutMedium
   @VisibleForTesting
   int getNumLocallyCreated()
   {
-    return numLocallyCreated;
+    return numLocallyCreated.get();
   }
 }

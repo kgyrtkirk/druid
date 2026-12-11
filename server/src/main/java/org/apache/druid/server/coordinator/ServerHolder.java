@@ -30,6 +30,7 @@ import org.apache.druid.timeline.DataSegment;
 import org.apache.druid.timeline.SegmentId;
 
 import javax.annotation.Nullable;
+import javax.annotation.concurrent.NotThreadSafe;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -47,6 +48,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * ServerHolders are naturally ordered by available size, servers with more
  * available size first.
  */
+@NotThreadSafe
 public class ServerHolder implements Comparable<ServerHolder>
 {
   private static final Comparator<ServerHolder> MORE_AVAILABLE_SIZE_SERVER_FIRST =
