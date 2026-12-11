@@ -82,9 +82,17 @@ Then remove the global `<Bug pattern=.../>` line, run SpotBugs and the unit test
 | `USO_UNSAFE_EXPOSED_OBJECT_SYNCHRONIZATION` | Enabled. All 13 findings came from the synthetic accessor that `markServerViewInitialized()` removed. |
 | `AT_STALE_THREAD_WRITE_OF_PRIMITIVE` | Enabled. Cross-thread flags are `volatile`, `SegmentHolder.runsInQueue` is an `AtomicInteger`, and single-consumer classes have `@NotThreadSafe`. `ChainedProcessorManager.firstExhausted` was a real lost-wakeup race. `StreamingMergeSortedGrouper`, `CliCoordinator` and the `BatchAppenderator` counters have narrow `<Match>` entries. |
 | `AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE` | Enabled. `TmpFileSegmentWriteOutMedium.close()` had a real lost update on the shared file counter. `ServerHolder` and `GluedRACsIterator` have `@NotThreadSafe`. `AutoTypeColumnIndexer.estimatedFieldKeySize` and `AbstractSegmentMetadataCache.totalSegments` have narrow `<Match>` entries. |
+| `JLM_JSR166_UTILCONCURRENT_MONITORENTER` | Excluded. About 60 findings in 24 classes, mostly `synchronized` on a `ConcurrentMap` in task runners, emitters and lookups. The fix is a dedicated lock object per class. Not started. |
+| `USO_UNSAFE_METHOD_SYNCHRONIZATION` | Excluded on purpose. 25 findings in 7 classes. This `SECURITY` rule (CERT LCK00-J) guards against untrusted code that locks a monitor, and Druid runs no untrusted code in its process. |
+| `USO_UNSAFE_OBJECT_SYNCHRONIZATION` | Excluded on purpose. 25 findings in 7 classes, for the same reason. The fix would change `wait`/`notify` code in `ForkingTaskRunner` and `ThreadingTaskRunner`. |
 
 `SharedVariableAtomicityDetector` skips any class with an annotation whose name ends with `NotThreadSafe`. Use `javax.annotation.concurrent.NotThreadSafe` only when the class contract really is single-threaded.
-| All other patterns under test | Excluded |
+
+`FindImproperSynchronization` (the `USO_*` patterns) treats every `return` of a lock field as exposure, also in compiler-generated accessors. An inner class that uses a `protected` lock of a parent class in another package makes such an accessor.
+
+Open issue outside the patterns: two threads can both see that the first stage of `ChainedProcessorManager` is complete and both call `restFactory.apply`. Then the second `ProcessorManager` leaks.
+
+To measure excluded patterns again, remove their global lines in the working tree only, run the local full run, save the SARIF results, and restore the exclude file with `git checkout`.
 
 ## 🧪 Local run
 
