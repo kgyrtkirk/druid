@@ -229,7 +229,6 @@
     <Bug pattern="SF_SWITCH_NO_DEFAULT"/>
     <Bug pattern="SR_NOT_CHECKED"/>
     <Bug pattern="URF_UNREAD_FIELD"/>
-    <Bug pattern="USO_UNSAFE_EXPOSED_OBJECT_SYNCHRONIZATION"/>
     <Bug pattern="USO_UNSAFE_METHOD_SYNCHRONIZATION"/>
     <Bug pattern="USO_UNSAFE_OBJECT_SYNCHRONIZATION"/>
     <Bug pattern="CT_CONSTRUCTOR_THROW"/>

@@ -79,6 +79,7 @@ Then remove the global `<Bug pattern=.../>` line, run SpotBugs and the unit test
 | `AT_NONATOMIC_64BIT_PRIMITIVE` | Enabled. Two cross-thread `long` fields are now `volatile`. `BatchAppenderator.bytesCurrentlyInMemory` is used by one thread only and has a narrow `<Match>`. |
 | `UL_UNRELEASED_LOCK_EXCEPTION_PATH` | Enabled. Real lock leaks fixed in `FixedBucketsHistogram`, `TaskLockbox`, `TaskQueue` and `RabbitStreamSupervisor`. `PartialSegmentFileMapperV10` now reads each array lock into a local once. |
 | `USO_UNSAFE_ACCESSIBLE_OBJECT_SYNCHRONIZATION` | Enabled. `HttpRemoteTaskRunner` locks a private object, `OnHeapAggregateProjection` lost a lock that guarded nothing, and the metadata caches share `markServerViewInitialized()`. `SafeWritableMemory.buffer` and the driver `segments` map are intended locks with narrow `<Match>` entries. |
+| `USO_UNSAFE_EXPOSED_OBJECT_SYNCHRONIZATION` | Enabled. All 13 findings came from the synthetic accessor that `markServerViewInitialized()` removed. |
 | All other patterns under test | Excluded |
 
 ## 🧪 Local run
